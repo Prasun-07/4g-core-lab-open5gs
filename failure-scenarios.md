@@ -63,3 +63,22 @@ then add the default route inside it.
 local network setup.
 
 **Evidence:** `pcaps/02_attach_then_release.pcap`
+
+## Observation: wrong UE key has no effect while a NAS security context exists
+
+**Change made:** The UE key K was changed by one character (last hex digit f to 0).
+
+**Observed:** The attach still succeeded (`Network attach successful`, IP 10.45.0.3). The capture (frames 339 to 374)
+contains no Identity, S6a Authentication-Information, NAS Authentication or Security Mode messages: the flow goes
+from the Attach Request straight to the ESM information exchange, the Gx request and the Attach Accept. The MME
+log shows the Initial UE Message already carried the UE's S-TMSI with its IMSI, so the MME recognised the UE
+from the previous attach.
+
+**Interpretation:** This is consistent with the MME and UE reusing the NAS security context from the earlier
+attach, so authentication was skipped and the key was never used. The key only matters when the MME starts a
+fresh authentication.
+
+**Takeaway:** A "successful" attach does not prove the credentials are correct. Check whether authentication
+actually ran in the capture.
+
+**Evidence:** `pcaps/05a_wrong_key_context_reuse.pcap`
